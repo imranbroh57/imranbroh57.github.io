@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sticker Banai — ছবি থেকে WhatsApp Sticker</title>
+<meta name="description" content="নিজের ছবি থেকে WhatsApp sticker বানান — সাদা border, বাংলা লেখা, এক tap-এ download। ছবি server-এ যায় না।">
+<meta name="theme-color" content="#0b0b0f">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0b0b0f;color:#f5f0e1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;padding:28px 18px 40px}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:34px;color:#f5c518;text-align:center;letter-spacing:.5px}
+.sub{text-align:center;color:#b8ad8c;margin:8px 0 24px;font-size:15px}
+.card{background:#161410;border:1px solid #2c2c3a;border-radius:24px;padding:20px}
+canvas{width:100%;aspect-ratio:1;border-radius:18px;background:repeating-conic-gradient(#222 0 25%,#1a1a1a 0 50%) 0 0/28px 28px;display:block;touch-action:none}
+label{display:block;font-size:14px;color:#b8ad8c;margin:18px 0 8px;font-weight:700}
+input[type=text]{width:100%;padding:14px;border-radius:14px;border:1px solid #2c2c3a;background:#0f0e0a;color:#f5f0e1;font-size:16px;font-family:inherit}
+input[type=range]{width:100%;accent-color:#f5c518}
+.row{display:flex;gap:10px}
+.row button{flex:1;padding:13px;border-radius:999px;border:2px solid #3a382c;background:transparent;color:#f5f0e1;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+.row button.sel{border-color:#f5c518;color:#f5c518}
+.pick{width:100%;padding:17px;border-radius:999px;border:2px dashed #f5c518;background:transparent;color:#f5c518;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+.dl{width:100%;padding:18px;border-radius:999px;border:none;background:#f5c518;color:#191400;font-size:18px;font-weight:800;cursor:pointer;margin-top:20px;font-family:inherit}
+.dl:disabled{opacity:.45;cursor:default}
+.fine{text-align:center;color:#8a8168;font-size:13px;margin-top:16px;line-height:1.6}
+footer{text-align:center;color:#6f6a58;font-size:12.5px;margin-top:26px}
+footer a{color:#f5c518;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏷️ Sticker Banai</h1>
+  <p class="sub">ছবি থেকে WhatsApp sticker — এক মিনিটে</p>
+  <div class="card">
+    <button class="pick" id="pick">📷 ছবি বেছে নাও</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <label>Preview (আঙুল দিয়ে ছবি সরাও)</label>
+    <canvas id="cv" width="512" height="512"></canvas>
+    <label>Zoom</label>
+    <input type="range" id="zoom" min="50" max="300" value="100">
+    <label>লেখা (চাইলে)</label>
+    <input type="text" id="cap" maxlength="24" placeholder="যেমন: হাহা! 😂">
+    <label>Border</label>
+    <div class="row" id="border-row">
+      <button data-v="white" class="sel">সাদা border</button>
+      <button data-v="none">Border ছাড়া</button>
+    </div>
+    <label>Background</label>
+    <div class="row" id="bg-row">
+      <button data-v="trans" class="sel">Transparent</button>
+      <button data-v="white">সাদা</button>
+    </div>
+    <button class="dl" id="dl" disabled>⬇️ Sticker download করো</button>
+    <p class="fine">ছবি তোমার ফোনেই থাকে — server-এ upload হয় না।<br>Download-এর পর WhatsApp-এ sticker হিসেবে যোগ করতে sticker maker app লাগতে পারে।</p>
+  </div>
+  <footer>© <a href="https://imranbroh57.github.io/">Imran Broh</a></footer>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var cv=$("cv"), ctx=cv.getContext("2d");
+  var img=null, zoom=1, ox=0, oy=0, border="white", bg="trans";
+  function draw(){
+    ctx.clearRect(0,0,512,512);
+    if(bg==="white"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,512,512);}
+    if(!img){
+      ctx.fillStyle="#8a8168";ctx.font="700 26px system-ui";ctx.textAlign="center";
+      ctx.fillText("আগে ছবি বেছে নাও 📷",256,266);
+      return;
+    }
+    var base=Math.max(512/img.width,512/img.height)*zoom;
+    var w=img.width*base,h=img.height*base;
+    var x=(512-w)/2+ox,y=(512-h)/2+oy;
+    ctx.save();
+    var m=border==="white"?26:0, r=border==="white"?52:0;
+    if(border==="white"){
+      ctx.fillStyle="#ffffff";
+      roundRect(8,8,496,496,60);ctx.fill();
+    }
+    roundRect(m,m,512-2*m,512-2*m,r);ctx.clip();
+    ctx.drawImage(img,x,y,w,h);
+    ctx.restore();
+    var cap=$("cap").value.trim();
+    if(cap){
+      ctx.font="800 54px system-ui";ctx.textAlign="center";
+      ctx.lineWidth=10;ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineJoin="round";
+      ctx.strokeText(cap,256,472);
+      ctx.fillStyle="#ffffff";ctx.fillText(cap,256,472);
+    }
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  $("pick").onclick=function(){$("file").click()};
+  $("file").onchange=function(){
+    var f=$("file").files[0];if(!f)return;
+    var url=URL.createObjectURL(f);
+    var im=new Image();
+    im.onload=function(){img=im;zoom=1;ox=0;oy=0;$("zoom").value=100;$("dl").disabled=false;draw();};
+    im.src=url;
+  };
+  $("zoom").oninput=function(){zoom=$("zoom").value/100;draw();};
+  $("cap").oninput=draw;
+  function wire(id,set){
+    var box=$(id);
+    Array.prototype.forEach.call(box.children,function(b){
+      b.onclick=function(){
+        Array.prototype.forEach.call(box.children,function(x){x.classList.remove("sel")});
+        b.classList.add("sel");set(b.getAttribute("data-v"));draw();
+      };
+    });
+  }
+  wire("border-row",function(v){border=v});
+  wire("bg-row",function(v){bg=v});
+  var drag=null;
+  cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,ox:ox,oy:oy};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var scale=512/cv.clientWidth;
+    ox=drag.ox+(e.clientX-drag.x)*scale;
+    oy=drag.oy+(e.clientY-drag.y)*scale;
+    draw();
+  });
+  cv.addEventListener("pointerup",function(){drag=null});
+  $("dl").onclick=function(){
+    if(!img)return;
+    var a=document.createElement("a");
+    a.download="sticker.png";
+    a.href=cv.toDataURL("image/png");
+    a.click();
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
