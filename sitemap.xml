@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://imranbroh57.github.io/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://imranbroh57.github.io/otaku-vault/</loc>
@@ -11,5 +11,13 @@
   <url>
     <loc>https://imranbroh57.github.io/sticker/</loc>
     <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://imranbroh57.github.io/anime-quiz/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://imranbroh57.github.io/anime-quiz/quiz.html</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>
